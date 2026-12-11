@@ -32,6 +32,19 @@ describe('Managers → Task', () => {
 			assert.deepStrictEqual(actual, expected);
 		});
 
+		it('should return tasks for patterns rooted at __proto__', () => {
+			const settings = new Settings();
+
+			const expected = [
+				tests.task.builder().base('__proto__').static().positive('__proto__/file.json').build(),
+				tests.task.builder().base('__proto__').positive('__proto__/*.json').positive('__proto__/*.md').build(),
+			];
+
+			const actual = manager.generate(['__proto__/file.json', '__proto__/*.json', '__proto__/*.md'], settings);
+
+			assert.deepStrictEqual(actual, expected);
+		});
+
 		it('should return only dynamic tasks when the `caseSensitiveMatch` option is enabled', () => {
 			const settings = new Settings({ caseSensitiveMatch: false });
 
@@ -196,7 +209,7 @@ describe('Managers → Task', () => {
 
 			const actual = manager.groupPatternsByBaseDirectory([]);
 
-			assert.deepStrictEqual(actual, expected);
+			assert.deepStrictEqual({ ...actual }, expected);
 		});
 
 		it('should return grouped patterns', () => {
@@ -207,7 +220,7 @@ describe('Managers → Task', () => {
 
 			const actual = manager.groupPatternsByBaseDirectory(['*', 'a/*']);
 
-			assert.deepStrictEqual(actual, expected);
+			assert.deepStrictEqual({ ...actual }, expected);
 		});
 
 		it('should remove backslashes from the base directory', () => {
@@ -217,7 +230,7 @@ describe('Managers → Task', () => {
 
 			const actual = manager.groupPatternsByBaseDirectory([String.raw`a\'b/*`]);
 
-			assert.deepStrictEqual(actual, expected);
+			assert.deepStrictEqual({ ...actual }, expected);
 		});
 	});
 
