@@ -110,7 +110,7 @@ export function getNegativePatternsAsPositive(patterns: Pattern[], ignore: Patte
 }
 
 export function groupPatternsByBaseDirectory(patterns: Pattern[]): PatternsGroup {
-	const group: PatternsGroup = {};
+	const group = Object.create(null) as PatternsGroup;
 
 	for (const pattern of patterns) {
 		let base = utils.pattern.getBaseDirectory(pattern);
