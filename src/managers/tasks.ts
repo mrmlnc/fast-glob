@@ -124,7 +124,12 @@ export function groupPatternsByBaseDirectory(patterns: Pattern[]): PatternsGroup
 		if (Object.hasOwn(group, base)) {
 			group[base].push(pattern);
 		} else {
-			group[base] = [pattern];
+			Object.defineProperty(group, base, {
+				value: [pattern],
+				writable: true,
+				enumerable: true,
+				configurable: true,
+			});
 		}
 	}
 

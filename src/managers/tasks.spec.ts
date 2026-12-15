@@ -93,6 +93,15 @@ describe('Managers → Task', () => {
 
 			assert.deepStrictEqual(actual, expected);
 		});
+
+		it('should generate a task for a base directory named __proto__', () => {
+			const settings = new Settings();
+			const expected = [tests.task.builder().base('__proto__').positive('__proto__/*').build()];
+
+			const actual = manager.generate(['__proto__/*'], settings);
+
+			assert.deepStrictEqual(actual, expected);
+		});
 	});
 
 	describe('.convertPatternsToTasks', () => {
@@ -216,6 +225,20 @@ describe('Managers → Task', () => {
 			};
 
 			const actual = manager.groupPatternsByBaseDirectory([String.raw`a\'b/*`]);
+
+			assert.deepStrictEqual(actual, expected);
+		});
+
+		it('should support a base directory named __proto__', () => {
+			const expected: PatternsGroup = {};
+			Object.defineProperty(expected, '__proto__', {
+				value: ['__proto__/*'],
+				enumerable: true,
+				configurable: true,
+				writable: true,
+			});
+
+			const actual = manager.groupPatternsByBaseDirectory(['__proto__/*']);
 
 			assert.deepStrictEqual(actual, expected);
 		});
