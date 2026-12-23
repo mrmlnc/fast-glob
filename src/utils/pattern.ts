@@ -12,7 +12,6 @@ const COMMON_GLOB_SYMBOLS_RE = /[*?]|^!/;
 const REGEX_CHARACTER_CLASS_SYMBOLS_RE = /\[[^[]*\]/;
 const REGEX_GROUP_SYMBOLS_RE = /(?:^|[^!*+?@])\([^(]*\|[^|]*\)/;
 const GLOB_EXTENSION_SYMBOLS_RE = /[!*+?@]\([^(]*\)/;
-const BRACE_EXPANSION_SEPARATORS_RE = /,|\.\./;
 
 /**
  * Matches a sequence of two or more consecutive slashes, excluding the first two slashes at the beginning of the string.
@@ -63,6 +62,10 @@ export function isDynamicPattern(pattern: Pattern, options: PatternTypeOptions =
 	return false;
 }
 
+/**
+ * A separator marks the pattern as dynamic when it appears inside any brace group, not only
+ * the first one. For example, `a{b}c{d,e}` has a singleton first group and still expands.
+ */
 function hasBraceExpansion(pattern: string): boolean {
 	const openingBraceIndex = pattern.indexOf('{');
 
@@ -70,15 +73,31 @@ function hasBraceExpansion(pattern: string): boolean {
 		return false;
 	}
 
-	const closingBraceIndex = pattern.indexOf('}', openingBraceIndex + 1);
+	let depth = 0;
+	// Stays set when a group is unterminated, matching the lenient handling of malformed braces.
+	let hasSeparator = false;
 
-	if (closingBraceIndex === -1) {
-		return false;
+	for (let index = openingBraceIndex; index < pattern.length; index++) {
+		const character = pattern[index];
+
+		if (character === '{') {
+			depth++;
+		} else if (character === '}') {
+			if (depth === 0) {
+				continue;
+			}
+
+			depth--;
+
+			if (hasSeparator) {
+				return true;
+			}
+		} else if (depth > 0 && (character === ',' || pattern.startsWith('..', index))) {
+			hasSeparator = true;
+		}
 	}
 
-	const braceContent = pattern.slice(openingBraceIndex, closingBraceIndex);
-
-	return BRACE_EXPANSION_SEPARATORS_RE.test(braceContent);
+	return false;
 }
 
 export function convertToPositivePattern(pattern: Pattern): Pattern {
