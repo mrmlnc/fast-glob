@@ -17,6 +17,16 @@ describe('Utils → Pattern', () => {
 
 			assert.ok(!isActual);
 		});
+
+		it('should return false for a brace expansion that follows a singleton group', () => {
+			assert.ok(!util.isStaticPattern('a{b}c{d,e}'));
+			assert.ok(!util.isStaticPattern('{{b},c}'));
+		});
+
+		it('should return true when every brace group has no separator', () => {
+			assert.ok(util.isStaticPattern('a{b}c'));
+			assert.ok(util.isStaticPattern('a{b}c{d}'));
+		});
 	});
 
 	describe('.isDynamicPattern', () => {
@@ -92,6 +102,26 @@ describe('Utils → Pattern', () => {
 				assert.ok(util.isDynamicPattern('{1..3}'));
 				assert.ok(util.isDynamicPattern('abc/{1..3}'));
 				assert.ok(util.isDynamicPattern('{2..10..2}'));
+				// A singleton group must not hide a later group with a separator
+				assert.ok(util.isDynamicPattern('a{b}c{d,e}'));
+				assert.ok(util.isDynamicPattern('a{b}c{1..3}'));
+				assert.ok(util.isDynamicPattern('src/{b}dist/{x,y}'));
+				assert.ok(util.isDynamicPattern('{{b},c}'));
+			});
+
+			it('should return false for singleton or unterminated brace groups', () => {
+				assert.ok(!util.isDynamicPattern('{a}'));
+				assert.ok(!util.isDynamicPattern('a{b}c'));
+				assert.ok(!util.isDynamicPattern('a{b}c{d}'));
+				assert.ok(!util.isDynamicPattern('{a,b'));
+			});
+
+			it('should ignore separators outside brace groups', () => {
+				assert.ok(!util.isDynamicPattern('a,b{c}'));
+				assert.ok(!util.isDynamicPattern('..a'));
+				assert.ok(!util.isDynamicPattern('}'));
+				assert.ok(util.isDynamicPattern('}{a,b}'));
+				assert.ok(util.isDynamicPattern('..{a,b}'));
 			});
 
 			it('should return false for brace extension when the `braceExpansion` option is disabled', () => {
@@ -100,6 +130,7 @@ describe('Utils → Pattern', () => {
 				assert.ok(!util.isDynamicPattern('{,b}', { braceExpansion: false }));
 				assert.ok(!util.isDynamicPattern('{a,b}', { braceExpansion: false }));
 				assert.ok(!util.isDynamicPattern('{1..3}', { braceExpansion: false }));
+				assert.ok(!util.isDynamicPattern('a{b}c{d,e}', { braceExpansion: false }));
 			});
 
 			it('should return false for "!" symbols when a symbol is not specified first in the string', () => {
