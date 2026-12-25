@@ -171,6 +171,32 @@ describe('Providers → Filters → Deep', () => {
 					negative: ['non-root/**/*'],
 				});
 			});
+
+			it('should reject a hidden directory by negative pattern even when the dot option is disabled', () => {
+				const entry = tests.entry.builder().path('root/.hidden').directory().build();
+
+				reject(entry, {
+					positive: ['root/!(ignore)/**/*'],
+					negative: ['root/**'],
+					options: { dot: false },
+				});
+			});
+
+			it('should reject a directory inside a hidden directory by negative pattern even when the dot option is disabled', () => {
+				const entry = tests.entry.builder().path('.hidden/ignored').directory().build();
+
+				reject(entry, {
+					positive: ['.hidden/**/*'],
+					negative: ['**/ignored'],
+					options: { dot: false },
+				});
+
+				reject(entry, {
+					positive: ['.hidden/**/*'],
+					negative: ['**/ignored/**'],
+					options: { dot: false },
+				});
+			});
 		});
 	});
 

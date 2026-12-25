@@ -25,7 +25,7 @@ export default class DeepFilter {
 	#getNegativePatternsRe(patterns: Pattern[]): PatternRe[] {
 		const affectDepthOfReadingPatterns = patterns.filter((pattern) => utils.pattern.isAffectDepthOfReadingPattern(pattern));
 
-		return utils.pattern.convertPatternsToRe(affectDepthOfReadingPatterns, this.#matcherOptions);
+		return utils.pattern.convertPatternsToRe(affectDepthOfReadingPatterns, { ...this.#matcherOptions, dot: true });
 	}
 
 	#filter(basePath: string, entry: Entry, matcher: PartialMatcher, negativeRe: PatternRe[]): boolean {
