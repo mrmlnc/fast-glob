@@ -1,4 +1,5 @@
 import * as assert from 'node:assert';
+import { setImmediate } from 'node:timers/promises';
 import { describe, it } from 'mocha';
 import * as tests from './tests/index.js';
 import type { EntryItem, ErrnoException } from './types/index.js';
@@ -228,6 +229,66 @@ describe('Package', () => {
 			steam.once('end', () => {
 				assert.fail('The stream should be aborted');
 			});
+		});
+
+		it('should emit only a single error and no end event when aborting multiple dynamic tasks', async () => {
+			const ac = new AbortController();
+
+			const stream = fg.globStream(['fixtures/first/**', 'fixtures/second/**'], { signal: ac.signal });
+
+			let errorCount = 0;
+			let hasEnded = false;
+
+			stream.on('data', () => {/* drain */});
+			stream.once('error', (error: ErrnoException) => {
+				errorCount++;
+				assert.strictEqual(error.name, 'AbortError');
+			});
+			stream.once('end', () => {
+				hasEnded = true;
+			});
+
+			const closed = new Promise<void>((resolve) => {
+				stream.once('close', resolve);
+			});
+
+			ac.abort();
+
+			await closed;
+			await setImmediate();
+
+			assert.strictEqual(errorCount, 1);
+			assert.strictEqual(hasEnded, false);
+		});
+
+		it('should emit only a single error and no end event when aborting multiple static tasks', async () => {
+			const ac = new AbortController();
+
+			ac.abort();
+
+			const stream = fg.globStream(['fixtures/first/file.md', 'fixtures/second/file.md'], { signal: ac.signal });
+
+			let errorCount = 0;
+			let hasEnded = false;
+
+			stream.on('data', () => {/* drain */});
+			stream.once('error', (error: ErrnoException) => {
+				errorCount++;
+				assert.strictEqual(error.name, 'AbortError');
+			});
+			stream.once('end', () => {
+				hasEnded = true;
+			});
+
+			const closed = new Promise<void>((resolve) => {
+				stream.once('close', resolve);
+			});
+
+			await closed;
+			await setImmediate();
+
+			assert.strictEqual(errorCount, 1);
+			assert.strictEqual(hasEnded, false);
 		});
 	});
 
