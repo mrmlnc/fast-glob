@@ -1,5 +1,6 @@
 import * as assert from 'node:assert';
 import * as stream from 'node:stream';
+import { setImmediate } from 'node:timers/promises';
 import { describe, it } from 'mocha';
 import * as util from './stream.js';
 
@@ -102,6 +103,101 @@ describe('Utils → Stream', () => {
 
 				done();
 			});
+		});
+
+		it('should propagate only the first error when multiple source streams emit errors', async () => {
+			const first = new stream.PassThrough({ objectMode: true });
+			const second = new stream.PassThrough({ objectMode: true });
+
+			const mergedStream = util.merge([first, second]);
+
+			const errors: string[] = [];
+			let hasEnded = false;
+
+			mergedStream.on('data', () => {/* drain */});
+			mergedStream.on('error', (error: Error) => {
+				errors.push(error.message);
+			});
+			mergedStream.once('end', () => {
+				hasEnded = true;
+			});
+
+			const closed = new Promise<void>((resolve) => {
+				mergedStream.once('close', resolve);
+			});
+
+			first.destroy(new Error('1'));
+			second.destroy(new Error('2'));
+
+			await closed;
+			await setImmediate();
+
+			assert.deepStrictEqual(errors, ['1']);
+			assert.strictEqual(hasEnded, false);
+		});
+
+		it('should destroy the merged stream and close sources without emitting end on error', async () => {
+			const first = new stream.PassThrough({ objectMode: true });
+			const second = new stream.PassThrough({ objectMode: true });
+
+			const mergedStream = util.merge([first, second]);
+
+			const events: string[] = [];
+			let isSecondClosed = false;
+
+			second.once('close', () => {
+				isSecondClosed = true;
+			});
+			mergedStream.on('data', (entry: string) => {
+				events.push(`data:${entry}`);
+			});
+			mergedStream.once('error', (error: Error) => {
+				events.push(`error:${error.message}`);
+			});
+			mergedStream.once('end', () => {
+				events.push('end');
+			});
+
+			const closed = new Promise<void>((resolve) => {
+				mergedStream.once('close', resolve);
+			});
+
+			first.destroy(new Error('1'));
+
+			await closed;
+			await setImmediate();
+
+			assert.deepStrictEqual(events, ['error:1']);
+			assert.strictEqual(isSecondClosed, true);
+			assert.strictEqual(mergedStream.destroyed, true);
+		});
+
+		it('should ignore source stream errors after the merged stream is destroyed', async () => {
+			const first = new stream.PassThrough({ objectMode: true });
+			const second = new stream.PassThrough({ objectMode: true });
+
+			const mergedStream = util.merge([first, second]);
+
+			const errors: Error[] = [];
+
+			mergedStream.on('error', (error: Error) => {
+				errors.push(error);
+			});
+
+			const closed = new Promise<void>((resolve) => {
+				mergedStream.once('close', resolve);
+			});
+
+			mergedStream.destroy();
+
+			await closed;
+
+			first.destroy(new Error('1'));
+			second.destroy(new Error('2'));
+
+			await setImmediate();
+
+			assert.deepStrictEqual(errors, []);
 		});
 
 		it('should propagate destroy to source streams', (done) => {

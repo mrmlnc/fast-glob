@@ -5,8 +5,10 @@ export function merge(streams: Readable[]): Readable {
 	const mergedStream = merge2(streams);
 
 	for (const stream of streams) {
-		stream.once('error', (error) => {
-			mergedStream.emit('error', error);
+		stream.once('error', (error: Error) => {
+			if (!mergedStream.destroyed) {
+				mergedStream.destroy(error);
+			}
 		});
 	}
 
