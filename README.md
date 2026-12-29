@@ -465,14 +465,14 @@ fg.globSync('*', { onlyFiles: false, markDirectories: true });  // ['index.js', 
 Returns objects (instead of strings) describing entries.
 
 ```js
-fg.globSync('*', { objectMode: false }); // ['src/index.js']
-fg.globSync('*', { objectMode: true });  // [{ name: 'index.js', path: 'src/index.js', dirent: <fs.Dirent> }]
+fg.globSync('src/*.js', { objectMode: false }); // ['src/index.js']
+fg.globSync('src/*.js', { objectMode: true });  // [{ name: 'index.js', path: 'src/index.js', dirent: <fs.Dirent> }]
 ```
 
 The object has the following fields:
 
 * name (`string`) — the last part of the path (basename)
-* path (`string`) — full path relative to the pattern base directory
+* path (`string`) — the same path returned in string mode: relative to `cwd` for a relative pattern, absolute for an absolute pattern or when the [`absolute`](#absolute) option is enabled
 * dirent ([`fs.Dirent`][node_js_fs_class_fs_dirent]) — instance of `fs.Dirent`
 
 > :book: An object is an internal representation of entry, so getting it does not affect performance.
