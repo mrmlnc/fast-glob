@@ -21,6 +21,14 @@ runner.suite('Options Deep', {
 runner.suite('Options Deep (cwd)', {
 	tests: [
 		{
+			pattern: ['**/*.md', 'first/**/*.md'],
+			options: {
+				cwd: 'fixtures',
+				deep: 1,
+			},
+			expected: () => ['file.md', 'first/file.md'],
+		},
+		{
 			pattern: '**',
 			options: {
 				cwd: 'fixtures',
