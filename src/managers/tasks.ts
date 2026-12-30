@@ -21,7 +21,7 @@ export function generate(input: readonly Pattern[], settings: Settings): Task[] 
 	const dynamicPatterns = positivePatterns.filter((pattern) => utils.pattern.isDynamicPattern(pattern, settings));
 
 	const staticTasks = convertPatternsToTasks(staticPatterns, negativePatterns, /* dynamic */ false);
-	const dynamicTasks = convertPatternsToTasks(dynamicPatterns, negativePatterns, /* dynamic */ true);
+	const dynamicTasks = convertPatternsToTasks(dynamicPatterns, negativePatterns, /* dynamic */ true, settings.deep);
 
 	return [...staticTasks, ...dynamicTasks];
 }
@@ -64,7 +64,7 @@ function processPatterns(input: Pattern[], settings: Settings): Pattern[] {
  * Patterns that can be found inside (`./`) and outside (`../`) the current directory are handled separately.
  * This is necessary because directory traversal starts at the base directory and goes deeper.
  */
-export function convertPatternsToTasks(positive: Pattern[], negative: Pattern[], isDynamic: boolean): Task[] {
+export function convertPatternsToTasks(positive: Pattern[], negative: Pattern[], isDynamic: boolean, deep = Infinity): Task[] {
 	const tasks: Task[] = [];
 
 	const patternsOutsideCurrentDirectory = utils.pattern.getPatternsOutsideCurrentDirectory(positive);
@@ -82,8 +82,11 @@ export function convertPatternsToTasks(positive: Pattern[], negative: Pattern[],
 	 * Absolute patterns must not participate in this merge, because their base directory is independent of the current
 	 * directory. Otherwise, entries found by traversing the current directory will be matched against the absolute
 	 * pattern without the path prefix and never match.
+	 *
+	 * A finite depth is relative to each pattern's base directory. Starting all walks from the root
+	 * would spend part of the depth limit just reaching a nested base.
 	 */
-	if (Object.hasOwn(insideCurrentDirectoryGroup, '.')) {
+	if (deep === Infinity && Object.hasOwn(insideCurrentDirectoryGroup, '.')) {
 		const [absolutePatterns, relativePatterns] = utils.pattern.partitionAbsoluteAndRelative(patternsInsideCurrentDirectory);
 
 		if (absolutePatterns.length > 0) {
