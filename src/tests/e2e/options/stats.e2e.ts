@@ -1,11 +1,16 @@
+import * as assert from 'node:assert';
 import * as runner from '../runner.js';
 import type { Entry } from '../../../types/index.js';
 
 /**
  * With `stats: true` the entries are objects, but the runner compares
- * plain paths, so only the path is kept for the assertion.
+ * plain paths, so only the path is kept for the assertion. The dirent
+ * must agree with the stats, see #547.
  */
 function entryPath(entry: Entry): string {
+	assert.strictEqual(entry.dirent.isFile(), entry.stats?.isFile());
+	assert.strictEqual(entry.dirent.isDirectory(), entry.stats?.isDirectory());
+
 	return entry.path;
 }
 

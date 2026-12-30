@@ -63,16 +63,23 @@ export default class EntryFilter {
 	 *
 	 * This restores a working dirent from the stats that were already collected.
 	 * It only runs when the stats and the dirent disagree about the entry being
-	 * a directory, so it is a no-op once the dependency is fixed upstream.
-	 * It is also skipped when symbolic links are not followed, so a symlinked
-	 * directory keeps reporting as a symbolic link.
+	 * a file or a directory, so it is a no-op once the dependency is fixed
+	 * upstream. It is also skipped when symbolic links are not followed, so a
+	 * symlinked directory keeps reporting as a symbolic link.
 	 */
 	#repairBrokenDirent(entry: Entry): void {
 		if (!this.#settings.stats || !this.#settings.followSymbolicLinks) {
 			return;
 		}
 
-		if (entry.stats === undefined || !entry.stats.isDirectory() || entry.dirent.isDirectory()) {
+		if (entry.stats === undefined) {
+			return;
+		}
+
+		const isBroken = (entry.stats.isDirectory() && !entry.dirent.isDirectory())
+			|| (entry.stats.isFile() && !entry.dirent.isFile());
+
+		if (!isBroken) {
 			return;
 		}
 
