@@ -124,7 +124,15 @@ export function groupPatternsByBaseDirectory(patterns: Pattern[]): PatternsGroup
 		if (Object.hasOwn(group, base)) {
 			group[base].push(pattern);
 		} else {
-			group[base] = [pattern];
+			// Use defineProperty so a base directory named `__proto__`
+			// becomes an own property instead of invoking the inherited
+			// setter, which would silently drop the group.
+			Object.defineProperty(group, base, {
+				value: [pattern],
+				enumerable: true,
+				writable: true,
+				configurable: true,
+			});
 		}
 	}
 

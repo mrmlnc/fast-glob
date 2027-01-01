@@ -210,6 +210,12 @@ describe('Managers → Task', () => {
 			assert.deepStrictEqual(actual, expected);
 		});
 
+		it('should group patterns rooted at a __proto__ directory', () => {
+			const actual = manager.groupPatternsByBaseDirectory(['__proto__/*', '__proto__/file.txt']);
+
+			assert.deepStrictEqual(Object.entries(actual), [['__proto__', ['__proto__/*', '__proto__/file.txt']]]);
+		});
+
 		it('should remove backslashes from the base directory', () => {
 			const expected: PatternsGroup = {
 				'a\'b': [String.raw`a\'b/*`],
