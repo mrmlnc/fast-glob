@@ -132,7 +132,19 @@ export function isPatternRelatedToParentDirectory(pattern: Pattern): boolean {
 }
 
 export function getBaseDirectory(pattern: Pattern): string {
-	return globParent(pattern, { flipBackslashes: false });
+	const base = globParent(pattern, { flipBackslashes: false });
+
+	/**
+	 * `glob-parent` treats parentheses as literal characters, while `picomatch` treats
+	 * an unescaped group as a pattern. Ask `picomatch` for the base in that case.
+	 */
+	if (base.includes('(') && isDynamicPattern(pattern)) {
+		const scannedBase = picomatch.scan(pattern).base;
+
+		return scannedBase === '' ? '.' : scannedBase;
+	}
+
+	return base;
 }
 
 export function hasGlobStar(pattern: Pattern): boolean {

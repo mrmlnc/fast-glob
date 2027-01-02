@@ -36,6 +36,7 @@ runner.suite('Patterns Regular', {
 		{ pattern: 'fixtures/**/{nested,file.md}/*' },
 
 		{ pattern: './fixtures/*' },
+		{ pattern: 'fixtures(/first/**)', issue: 484 },
 	],
 });
 
