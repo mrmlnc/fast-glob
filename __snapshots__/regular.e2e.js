@@ -5670,3 +5670,24 @@ exports['Patterns Regular (ignore & cwd) {"pattern":"!(ignore)*","options":{"ign
 exports['Patterns Regular (ignore & cwd) {"pattern":"!(ignore)*","options":{"ignore":["**/*"],"cwd":"fixtures"}} (async) 1'] = []
 
 exports['Patterns Regular (ignore & cwd) {"pattern":"!(ignore)*","options":{"ignore":["**/*"],"cwd":"fixtures"}} (stream) 1'] = []
+
+exports['Patterns Regular {"pattern":"fixtures(/first/**)","options":{}} (sync) 1'] = [
+  "fixtures/first/file.md",
+  "fixtures/first/nested/directory/file.json",
+  "fixtures/first/nested/directory/file.md",
+  "fixtures/first/nested/file.md"
+]
+
+exports['Patterns Regular {"pattern":"fixtures(/first/**)","options":{}} (async) 1'] = [
+  "fixtures/first/file.md",
+  "fixtures/first/nested/directory/file.json",
+  "fixtures/first/nested/directory/file.md",
+  "fixtures/first/nested/file.md"
+]
+
+exports['Patterns Regular {"pattern":"fixtures(/first/**)","options":{}} (stream) 1'] = [
+  "fixtures/first/file.md",
+  "fixtures/first/nested/directory/file.json",
+  "fixtures/first/nested/directory/file.md",
+  "fixtures/first/nested/file.md"
+]

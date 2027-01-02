@@ -341,6 +341,14 @@ describe('Utils → Pattern', () => {
 
 			assert.strictEqual(actual, expected);
 		});
+
+		it('should returns base directory for a pattern with a regex group', () => {
+			const expected = '.';
+
+			const actual = util.getBaseDirectory('fixtures(/first/**)');
+
+			assert.strictEqual(actual, expected);
+		});
 	});
 
 	describe('.hasGlobStar', () => {
